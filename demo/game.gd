@@ -4,12 +4,14 @@ extends Node2D
 ## you restart.
 
 const SPEED := 70.0
+const LEFT_BOUND := 80.0
+const RIGHT_BOUND := 560.0
 
 @onready var walker: AnimatedSprite2D = $Walker
 @onready var clock: Label = $HUD/Clock
 
 var elapsed := 0.0
-var _dir := 1.0
+var _direction := 1.0
 var _walking := false
 
 
@@ -20,14 +22,22 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	elapsed += delta
 	clock.text = "Time %.1f" % elapsed
+
 	var previous_x := walker.position.x
-	walker.position.x += _dir * SPEED * delta
-	if walker.position.x > 560.0:
-		_dir = -1.0
-	elif walker.position.x < 80.0:
-		_dir = 1.0
-	walker.flip_h = _dir > 0.0   # the sprite faces left
+	walker.position.x += _direction * SPEED * delta
+
+	if walker.position.x > RIGHT_BOUND:
+		_direction = -1.0
+	elif walker.position.x < LEFT_BOUND:
+		_direction = 1.0
+
+	_update_facing()
 	_set_walking(not is_equal_approx(walker.position.x, previous_x))
+
+
+func _update_facing() -> void:
+	# The original texture faces right. Mirror it only while moving left.
+	walker.flip_h = _direction < 0.0
 
 
 func _set_walking(is_walking: bool) -> void:
