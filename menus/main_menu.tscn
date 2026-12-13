@@ -1,10 +1,8 @@
 [gd_scene format=3 uid="uid://718wao3w87kg"]
 
 [ext_resource type="Script" uid="uid://cvk8itwghqt1i" path="res://menus/main_menu.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://c4mxfjpbmt53v" path="res://assets/kenney_pixel-platformer/Tiles/Characters/tile_0000.png" id="3_hero"]
-[ext_resource type="Texture2D" path="res://assets/background/ruin_runners_shaia/sprites/background/sprites_dungeon/01_dungeon_left.png" id="4_left"]
-[ext_resource type="Texture2D" path="res://assets/background/ruin_runners_shaia/sprites/background/sprites_dungeon/02_dungeon_center.png" id="5_center"]
-[ext_resource type="Texture2D" path="res://assets/background/ruin_runners_shaia/sprites/background/sprites_dungeon/03_dungeon_right.png" id="6_right"]
+[ext_resource type="PackedScene" path="res://menus/dungeon_background.tscn" id="2_background"]
+[ext_resource type="SpriteFrames" path="res://assets/kenney_pixel-platformer/Tiles/Characters/male_hero_frames.tres" id="3_hero"]
 [ext_resource type="PackedScene" uid="uid://cepbf5pedb7bv" path="res://menus/options_menu.tscn" id="7_options"]
 [ext_resource type="Theme" uid="uid://b4c64xd03ix5l" path="res://menus/menu_theme.tres" id="9_theme"]
 
@@ -18,7 +16,7 @@ grow_vertical = 2
 theme = ExtResource("9_theme")
 script = ExtResource("1_script")
 
-[node name="Background" type="Control" parent="." unique_id=98282381]
+[node name="Background" parent="." unique_id=98282381 instance=ExtResource("2_background")]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -27,56 +25,12 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="DungeonPanels" type="HBoxContainer" parent="Background" unique_id=166401183]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_constants/separation = 0
-
-[node name="Left" type="TextureRect" parent="Background/DungeonPanels" unique_id=166401184]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-mouse_filter = 2
-texture = ExtResource("4_left")
-expand_mode = 1
-stretch_mode = 6
-
-[node name="Center" type="TextureRect" parent="Background/DungeonPanels" unique_id=166401185]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-mouse_filter = 2
-texture = ExtResource("5_center")
-expand_mode = 1
-stretch_mode = 6
-
-[node name="Right" type="TextureRect" parent="Background/DungeonPanels" unique_id=166401186]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-mouse_filter = 2
-texture = ExtResource("6_right")
-expand_mode = 1
-stretch_mode = 6
-
-[node name="Hero" type="TextureRect" parent="Background" unique_id=238243047]
-layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 96.0
-offset_top = -108.0
-offset_right = 132.0
-offset_bottom = -72.0
-grow_vertical = 0
-mouse_filter = 2
-texture = ExtResource("3_hero")
-expand_mode = 1
+[node name="Hero" type="AnimatedSprite2D" parent="Background" unique_id=238243047]
+position = Vector2(96, 240)
+scale = Vector2(1.5, 1.5)
+sprite_frames = ExtResource("3_hero")
+animation = &"idle"
+frame = 7
 
 [node name="OptionsMenu" parent="." unique_id=165541104 instance=ExtResource("7_options")]
 visible = true

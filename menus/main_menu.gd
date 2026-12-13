@@ -12,6 +12,17 @@ extends Control
 
 var _first_button: Button
 var _options_button: Button
+var _controls_button: Button
+var _controls_panel: PanelContainer
+var _controls_close_button: Button
+
+const CONTROL_ROWS := [
+	["A / D", "Mover izquierda/derecha"],
+	["← / →", "Mover izquierda/derecha"],
+	["Espacio", "Saltar"],
+	["Esc / P", "Pausar"],
+	["W / S / ↑ / ↓", "No mueve el personaje"],
+]
 
 
 func _ready() -> void:
@@ -46,9 +57,14 @@ func _build() -> void:
 	vbox.add_child(_first_button)
 	_options_button = _button("Options", func() -> void: options_menu.open())
 	vbox.add_child(_options_button)
+	_controls_button = _button("Controles", _open_controls)
+	vbox.add_child(_controls_button)
 	# A desktop game needs Quit; a web build does not.
 	if not OS.has_feature("web"):
 		vbox.add_child(_button("Quit", Transition.quit))
+
+	_controls_panel = _build_controls_panel()
+	add_child(_controls_panel)
 
 	# Keep the options overlay drawn on top of the buttons.
 	move_child(options_menu, get_child_count() - 1)
@@ -60,3 +76,63 @@ func _button(text: String, action: Callable) -> Button:
 	b.custom_minimum_size = Vector2(180, 0)
 	b.pressed.connect(action)
 	return b
+
+
+func _build_controls_panel() -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(520, 360)
+	panel.set_anchors_and_offsets_preset(
+		Control.PRESET_CENTER,
+		Control.PRESET_MODE_KEEP_SIZE
+	)
+	panel.visible = false
+	panel.z_index = 10
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 8)
+	panel.add_child(vbox)
+
+	var title := Label.new()
+	title.text = "Controles"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(title)
+
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(480, 260)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	vbox.add_child(scroll)
+
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 24)
+	for row in CONTROL_ROWS:
+		var key := Label.new()
+		key.text = row[0]
+		key.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		key.custom_minimum_size.x = 150
+		grid.add_child(key)
+
+		var action := Label.new()
+		action.text = row[1]
+		action.custom_minimum_size.x = 145
+		grid.add_child(action)
+	scroll.add_child(grid)
+
+	_controls_close_button = Button.new()
+	_controls_close_button.text = "Cerrar"
+	_controls_close_button.pressed.connect(_close_controls)
+	vbox.add_child(_controls_close_button)
+
+	return panel
+
+
+func _open_controls() -> void:
+	_controls_panel.visible = true
+	_controls_close_button.grab_focus()
+
+
+func _close_controls() -> void:
+	_controls_panel.visible = false
+	_controls_button.grab_focus()

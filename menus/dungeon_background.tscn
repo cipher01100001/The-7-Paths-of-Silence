@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/background/ruin_runners_shaia/sprites/background/sprites_dungeon/01_dungeon_left.png" id="1_left"]
+[ext_resource type="Texture2D" path="res://assets/background/ruin_runners_shaia/sprites/background/sprites_dungeon/02_dungeon_center.png" id="2_center"]
+[ext_resource type="Texture2D" path="res://assets/background/ruin_runners_shaia/sprites/background/sprites_dungeon/03_dungeon_right.png" id="3_right"]
+
+[node name="DungeonBackground" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panels" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Left" type="TextureRect" parent="Panels"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 2
+texture = ExtResource("1_left")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Center" type="TextureRect" parent="Panels"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 2
+texture = ExtResource("2_center")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Right" type="TextureRect" parent="Panels"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 2
+texture = ExtResource("3_right")
+expand_mode = 1
+stretch_mode = 6

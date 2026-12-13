@@ -1,47 +1,67 @@
 extends Node2D
-## Demo only: a stand-in for your game. A character paces back and forth and a
-## clock counts up, so you can see both freeze when you pause and start over when
-## you restart.
+## A controllable character and clock. The character moves horizontally and
+## jumps vertically while the clock keeps running.
 
-const SPEED := 70.0
-const LEFT_BOUND := 80.0
-const RIGHT_BOUND := 560.0
+const SPEED := 120.0
+const JUMP_SPEED := 260.0
+const GRAVITY := 700.0
+const LEFT_BOUND := 96.0
+const RIGHT_BOUND := 544.0
+const FLOOR_Y := 240.0
 
 @onready var walker: AnimatedSprite2D = $Walker
 @onready var clock: Label = $HUD/Clock
 
 var elapsed := 0.0
-var _direction := 1.0
-var _walking := false
+var _jump_velocity := 0.0
+var _is_jumping := false
+var _current_animation := &""
 
 
 func _ready() -> void:
-	walker.play(&"idle")
+	_set_animation(&"idle")
 
 
 func _process(delta: float) -> void:
 	elapsed += delta
 	clock.text = "Time %.1f" % elapsed
 
-	var previous_x := walker.position.x
-	walker.position.x += _direction * SPEED * delta
+	var horizontal_direction := Input.get_axis(&"move_left", &"move_right")
 
-	if walker.position.x > RIGHT_BOUND:
-		_direction = -1.0
-	elif walker.position.x < LEFT_BOUND:
-		_direction = 1.0
+	if horizontal_direction != 0.0:
+		walker.flip_h = horizontal_direction < 0.0
 
-	_update_facing()
-	_set_walking(not is_equal_approx(walker.position.x, previous_x))
+	if Input.is_action_just_pressed(&"jump") and not _is_jumping:
+		_is_jumping = true
+		_jump_velocity = -JUMP_SPEED
+		_set_animation(&"jump")
+
+	if _is_jumping:
+		_jump_velocity += GRAVITY * delta
+		walker.position.y += _jump_velocity * delta
+
+		if _jump_velocity > 0.0 and _current_animation != &"fall_loop":
+			_set_animation(&"fall_loop")
+
+		if walker.position.y >= FLOOR_Y:
+			walker.position.y = FLOOR_Y
+			_is_jumping = false
+			_jump_velocity = 0.0
+
+	if not _is_jumping:
+		walker.position.x += horizontal_direction * SPEED * delta
+		walker.position.x = clampf(walker.position.x, LEFT_BOUND, RIGHT_BOUND)
+		walker.position.y = FLOOR_Y
+	else:
+		walker.position.x += horizontal_direction * SPEED * delta
+		walker.position.x = clampf(walker.position.x, LEFT_BOUND, RIGHT_BOUND)
+
+	if not _is_jumping:
+		_set_animation(&"walk" if horizontal_direction != 0.0 else &"idle")
 
 
-func _update_facing() -> void:
-	# The original texture faces right. Mirror it only while moving left.
-	walker.flip_h = _direction < 0.0
-
-
-func _set_walking(is_walking: bool) -> void:
-	if _walking == is_walking:
+func _set_animation(animation_name: StringName) -> void:
+	if _current_animation == animation_name:
 		return
-	_walking = is_walking
-	walker.play(&"walk" if _walking else &"idle")
+	_current_animation = animation_name
+	walker.play(animation_name)
